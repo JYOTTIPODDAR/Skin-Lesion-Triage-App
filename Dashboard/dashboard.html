@@ -1,386 +1,256 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>SkinTriage | Dashboard</title>
-
     <link rel="stylesheet" href="dashboard.css">
 </head>
 
 <body>
+<div class="dashboard-container">
 
-    <div class="dashboard-container">
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">✿</div>
+            <div>
+                <h2>SkinTriage</h2>
+                <p>AI Skin Lesion Analysis</p>
+            </div>
+        </div>
 
-        <!-- ================= SIDEBAR ================= -->
+        <nav class="nav-menu">
+            <a href="#dashboard" class="nav-item">⌂ <span>Dashboard</span></a>
+            <a href="#analyze" class="nav-item active">▣ <span>Analyze Skin</span></a>
+            <a href="#history" class="nav-item">▧ <span>My History</span></a>
+            <a href="#profile" class="nav-item">♙ <span>Profile</span></a>
+            <a href="#settings" class="nav-item">⚙ <span>Settings</span></a>
+        </nav>
 
-        <aside class="sidebar">
+        <div class="sidebar-bottom">
+            <span>🌿</span>
+            <div>Healthier Skin<br>Brighter Tomorrow</div>
+        </div>
 
-            <!-- LOGO -->
+        <button class="logout-btn" id="logoutBtn">⇥ Logout</button>
+    </aside>
 
-            <div class="logo">
+    <main class="main-content">
 
-                <div class="logo-icon">◇</div>
+        <header class="topbar">
+            <div>
+                <h3>SkinTriage Dashboard</h3>
+                <p>Your personal skin analysis space</p>
+            </div>
 
+            <div class="user-section">
+                <span class="notification">♧</span>
+                <div class="profile-circle">U</div>
+                <span id="welcomeUser">Hello, User</span>
+            </div>
+        </header>
+
+        <section class="dashboard-content" id="dashboard">
+
+            <div class="welcome-banner">
                 <div>
-                    <h2>SkinTriage</h2>
-                    <p>Assess. Understand. Take Action.</p>
+                    <h1>Welcome back, <span id="userName">User</span>! 👋</h1>
+                    <p>Understand your skin better with AI-assisted image analysis.</p>
+                    <em>Early awareness can help you take timely action.</em>
                 </div>
-
+                <div class="banner-decoration">🌿</div>
             </div>
 
-
-            <!-- NAVIGATION -->
-
-            <nav class="nav-menu">
-
-                <a href="#" class="nav-item active">
-                    <span>⌂</span>
-                    Dashboard
-                </a>
-
-                <a href="#" class="nav-item">
-                    <span>⇧</span>
-                    Analyze Skin
-                </a>
-
-                <a href="#" class="nav-item">
-                    <span>◷</span>
-                    My History
-                </a>
-
-                <a href="#" class="nav-item">
-                    <span>♙</span>
-                    Profile
-                </a>
-
-                <a href="#" class="nav-item">
-                    <span>⚙</span>
-                    Settings
-                </a>
-
-            </nav>
-
-
-            <!-- LOGOUT -->
-
-            <button class="logout-btn" id="logoutBtn">
-                🚪 Logout
-            </button>
-
-
-            <!-- SIDEBAR BOTTOM -->
-
-            <div class="sidebar-bottom">
-
-                <p>🌿</p>
-
-                <span>
-                    Healthier Skin<br>
-                    Brighter Tomorrow
-                </span>
-
-            </div>
-
-        </aside>
-
-
-        <!-- ================= MAIN CONTENT ================= -->
-
-        <main class="main-content">
-
-
-            <!-- TOPBAR -->
-
-            <header class="topbar">
-
-                <div></div>
-
-                <div class="user-section">
-
-                    <span id="welcomeUser">
-                        Hello!
-                    </span>
-
-                    <div class="profile-circle">
-                        J
-                    </div>
-
-                    <span class="notification">🔔</span>
-
-                </div>
-
-            </header>
-
-
-            <!-- ================= DASHBOARD CONTENT ================= -->
-
-            <section class="dashboard-content">
-
-
-                <!-- WELCOME BANNER -->
-
-                <div class="welcome-banner">
-
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">▧</div>
                     <div>
-
-                        <h1>
-                            Welcome back,
-                            <span id="userName">User</span>! 👋
-                        </h1>
-
-                        <p>
-                            Take control of your skin health with AI-powered insights.
-                        </p>
-
-                        <em>
-                            "Early awareness leads to healthier tomorrows."
-                        </em>
-
+                        <h2 id="analysisCount">0</h2>
+                        <p>Images Analyzed</p>
                     </div>
-
-                    <div class="banner-decoration">
-                        🌿
-                    </div>
-
                 </div>
 
-
-                <!-- ================= STATS ================= -->
-
-                <div class="stats-grid">
-
-                    <div class="stat-card">
-
-                        <div class="stat-icon">🖼️</div>
-
-                        <div>
-                            <h2>0</h2>
-                            <p>Analyzed Images</p>
-                        </div>
-
+                <div class="stat-card">
+                    <div class="stat-icon">▤</div>
+                    <div>
+                        <h2 id="reportCount">0</h2>
+                        <p>Reports Saved</p>
                     </div>
-
-
-                    <div class="stat-card">
-
-                        <div class="stat-icon">📄</div>
-
-                        <div>
-                            <h2>0</h2>
-                            <p>Reports Generated</p>
-                        </div>
-
-                    </div>
-
-
-                    <div class="stat-card">
-
-                        <div class="stat-icon">🕒</div>
-
-                        <div>
-                            <h2>0</h2>
-                            <p>Days Active</p>
-                        </div>
-
-                    </div>
-
-
-                    <div class="stat-card ai-card">
-
-                        <div class="stat-icon">🛡️</div>
-
-                        <div>
-                            <h2>AI-Powered</h2>
-                            <p>Accurate & Reliable</p>
-                        </div>
-
-                    </div>
-
                 </div>
 
-
-                <!-- ================= MIDDLE SECTION ================= -->
-
-                <div class="middle-grid">
-
-
-                    <!-- ANALYZE CARD -->
-
-                    <div class="analyze-card">
-
-                        <div class="card-title">
-
-                            <span class="big-icon">☁️</span>
-
-                            <div>
-
-                                <h2>Analyze Your Skin</h2>
-
-                                <p>
-                                    Upload an image of your skin lesion to get an AI-powered analysis.
-                                </p>
-
-                            </div>
-
-                        </div>
-
-
-                        <!-- UPLOAD BUTTON -->
-
-                        <button class="upload-btn" id="uploadBtn">
-                            ⇧ Upload Image
-                        </button>
-
-
-                        <!-- HIDDEN FILE INPUT -->
-
-                        <input
-                            type="file"
-                            id="imageInput"
-                            accept="image/png, image/jpeg, image/jpg"
-                            style="display: none;"
-                        >
-
-
-                        <p class="file-info">
-                            Supports: JPG, PNG, JPEG (Max 5MB)
-                        </p>
-
+                <div class="stat-card">
+                    <div class="stat-icon">✦</div>
+                    <div>
+                        <h2>AI</h2>
+                        <p>CNN Image Analysis</p>
                     </div>
-
-
-                    <!-- QUICK ACTIONS -->
-
-                    <div class="quick-card">
-
-                        <h2>Quick Actions</h2>
-
-
-                        <div class="quick-item">
-
-                            <span>⇧</span>
-
-                            <div>
-                                <h3>New Analysis</h3>
-                                <p>Upload and analyze an image</p>
-                            </div>
-
-                            <b>›</b>
-
-                        </div>
-
-
-                        <div class="quick-item">
-
-                            <span>◷</span>
-
-                            <div>
-                                <h3>View History</h3>
-                                <p>Check your previous reports</p>
-                            </div>
-
-                            <b>›</b>
-
-                        </div>
-
-
-                        <div class="quick-item">
-
-                            <span>♙</span>
-
-                            <div>
-                                <h3>Edit Profile</h3>
-                                <p>Update your information</p>
-                            </div>
-
-                            <b>›</b>
-
-                        </div>
-
-                    </div>
-
                 </div>
 
+                <div class="stat-card">
+                    <div class="stat-icon">♡</div>
+                    <div>
+                        <h2>Awareness</h2>
+                        <p>Know Your Skin</p>
+                    </div>
+                </div>
+            </div>
 
-                <!-- ================= ANALYSIS RESULT ================= -->
+            <section class="upload-layout" id="analyze">
 
-                <div id="resultContainer" style="display: none;"></div>
-
-
-                <!-- ================= BOTTOM SECTION ================= -->
-
-                <div class="bottom-grid">
-
-
-                    <!-- RECENT ANALYSES -->
-
-                    <div class="recent-card">
-
-                        <h2>◷ Recent Analyses</h2>
-
-                        <div class="empty-state">
-
-                            <div class="empty-icon">📄</div>
-
-                            <h3>No analyses yet</h3>
-
-                            <p>
-                                Start by uploading an image to see your results here.
-                            </p>
-
+                <div class="panel upload-panel">
+                    <div class="section-title">
+                        <div class="title-icon">▧</div>
+                        <div>
+                            <h2>Analyze Your Skin</h2>
+                            <p>Upload a clear image of the skin lesion.</p>
                         </div>
-
                     </div>
 
-
-                    <!-- SKIN TIPS -->
-
-                    <div class="tips-card">
-
-                        <div class="tips-header">
-
-                            <h2>💡 Skin Care Tips</h2>
-
-                            <a href="#">
-                                View All ›
-                            </a>
-
-                        </div>
-
-
-                        <ul>
-
-                            <li>✓ Use sunscreen daily (SPF 30+)</li>
-
-                            <li>✓ Keep your skin clean and moisturized</li>
-
-                            <li>✓ Avoid excessive sun exposure</li>
-
-                            <li>✓ Check for changes in moles or skin lesions</li>
-
-                            <li>✓ Consult a dermatologist for any concerns</li>
-
-                        </ul>
-
+                    <div class="upload-area" id="uploadArea">
+                        <div class="upload-symbol">☁</div>
+                        <h3>Upload Skin Image</h3>
+                        <p>Choose an image from your device to begin analysis.</p>
+                        <button class="primary-btn" id="uploadBtn">＋ Choose Image</button>
+                        <input type="file" id="imageInput"
+                               accept="image/png,image/jpeg,image/jpg" hidden>
+                        <p class="file-info">JPG, JPEG, PNG · Maximum 5 MB</p>
                     </div>
 
+                    <div class="preview-container" id="previewContainer" hidden>
+                        <img id="previewImage" alt="Selected skin image">
+                        <div>
+                            <p id="fileName"></p>
+                            <button class="secondary-btn" id="removeImageBtn">Remove Image</button>
+                            <button class="primary-btn" id="analyzeBtn">Analyze Image</button>
+                        </div>
+                    </div>
+
+                    <p class="status-message" id="statusMessage" aria-live="polite"></p>
                 </div>
 
-
+                <div class="panel guidance-panel">
+                    <h2>Before You Upload</h2>
+                    <div class="guidance-item">
+                        <span>▣</span>
+                        <div><h3>Clear Image</h3><p>Use a sharp, well-lit close-up image.</p></div>
+                    </div>
+                    <div class="guidance-item">
+                        <span>◎</span>
+                        <div><h3>Focus on Lesion</h3><p>Keep the affected area clearly visible.</p></div>
+                    </div>
+                    <div class="guidance-item">
+                        <span>✚</span>
+                        <div><h3>Medical Guidance</h3><p>AI results do not replace a dermatologist.</p></div>
+                    </div>
+                </div>
             </section>
 
-        </main>
+            <section class="report-section" id="resultContainer" hidden>
+                <div class="section-heading">
+                    <div>
+                        <h2>▤ Skin Analysis Report</h2>
+                        <p>AI-assisted analysis of your uploaded image</p>
+                    </div>
+                    <span class="report-tag" id="reportStatus">Analysis completed</span>
+                </div>
 
-    </div>
+                <div class="result-top-grid">
+                    <div class="result-card image-result-card">
+                        <h3>▧ Uploaded Image</h3>
+                        <img id="resultImage" alt="Uploaded skin lesion">
+                        <p id="resultFileName"></p>
+                    </div>
 
+                    <div class="result-card prediction-card">
+                        <h3>✧ Prediction (CNN)</h3>
+                        <div class="prediction-content">
+                            <div>
+                                <span class="eyebrow">MODEL PREDICTION</span>
+                                <h2 id="predictionName">--</h2>
+                                <p id="conditionShort">Model classification result</p>
+                            </div>
+                            <div class="confidence-box">
+                                <h4>Model Confidence</h4>
+                                <strong id="confidenceValue">--%</strong>
+                                <div class="confidence-track">
+                                    <div class="confidence-fill" id="confidenceBar"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="small-note">Model confidence is not a measure of diagnostic certainty.</p>
+                    </div>
+                </div>
 
-    <!-- JAVASCRIPT -->
+                <div class="result-middle-grid">
+                    <div class="result-card attention-card" id="attentionCard">
+                        <div class="card-heading">
+                            <h3>⚠ Attention Guidance</h3>
+                            <span id="attentionBadge">--</span>
+                        </div>
+                        <p id="attentionText"></p>
+                    </div>
 
-    <script src="dashboard.js"></script>
+                    <div class="result-card condition-card">
+                        <h3>ⓘ Condition Information</h3>
+                        <p id="conditionInfo"></p>
+                    </div>
+                </div>
 
+                <div class="result-bottom-grid">
+                    <div class="result-card actions-card">
+                        <h3>▤ Recommended Actions</h3>
+                        <ul id="recommendationList"></ul>
+                    </div>
+
+                    <div class="result-card scores-card">
+                        <h3>▥ Class Probabilities</h3>
+                        <div id="classScores"></div>
+                    </div>
+                </div>
+
+                <div class="report-footer">
+                    <div class="disclaimer">
+                        <strong>ⓘ Important Disclaimer</strong>
+                        <p>This is an AI-based educational screening result, not a medical diagnosis.
+                        The model may make incorrect predictions. Please consult a qualified
+                        dermatologist for clinical evaluation and treatment.</p>
+                    </div>
+
+                    <div class="report-buttons">
+                        <button class="secondary-btn" id="downloadBtn">↓ Download Report</button>
+                        <button class="primary-btn" id="saveHistoryBtn">◷ Save to History</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="bottom-grid" id="history">
+                <div class="panel recent-card">
+                    <h2>◷ Recent Analyses</h2>
+                    <div id="recentAnalyses" class="recent-list">
+                        <div class="empty-state">
+                            <div>▤</div>
+                            <h3>No analyses yet</h3>
+                            <p>Your saved analysis reports will appear here.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel tips-card">
+                    <h2>💡 Skin Care Tips</h2>
+                    <ul>
+                        <li>Use sunscreen daily (SPF 30+).</li>
+                        <li>Keep your skin clean and moisturized.</li>
+                        <li>Avoid excessive sun exposure.</li>
+                        <li>Observe changes in moles or skin lesions.</li>
+                        <li>Consult a dermatologist for concerns.</li>
+                    </ul>
+                </div>
+            </section>
+
+        </section>
+    </main>
+</div>
+
+<script src="dashboard.js"></script>
 </body>
-
 </html>

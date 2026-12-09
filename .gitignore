@@ -1,0 +1,17 @@
+# Python environment
+venv/
+__pycache__/
+*.pyc
+
+# Dataset files
+model_training/dataset/
+model_training/validator_dataset/
+model_training/validator_dataset_cleaned/
+model_training/validator_dataset_split/
+
+# Training outputs
+model_training/results/
+
+# Temporary files
+*.log
+.DS_Store

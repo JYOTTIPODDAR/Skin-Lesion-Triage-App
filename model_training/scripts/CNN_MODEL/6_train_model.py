@@ -12,11 +12,19 @@ BATCH_SIZE = 16
 EPOCHS = 30
 SEED = 42
 
+
 # 2. Dataset and Model Paths
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-DATASET_PATH = os.path.join(BASE_DIR, "../dataset")
-MODEL_DIR = os.path.join(BASE_DIR, "../models")
+# Main 8-class CNN dataset
+DATASET_PATH = os.path.abspath(
+    os.path.join(BASE_DIR, "../../dataset")
+)
+
+# Main CNN model saving folder
+MODEL_DIR = os.path.abspath(
+    os.path.join(BASE_DIR, "../../models/CNN_MODEL")
+)
 
 os.makedirs(MODEL_DIR, exist_ok=True)
 
@@ -209,6 +217,7 @@ model.compile(
 )
 
 model.summary()
+
 
 # 10. Model Saving Path
 model_path = os.path.join(

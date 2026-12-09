@@ -8,18 +8,31 @@ import seaborn as sns
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import classification_report, confusion_matrix
 
+
 # Configuration
 IMG_SIZE = 224
 BATCH_SIZE = 16
 SEED = 42
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DATASET_PATH = os.path.join(BASE_DIR, "../dataset")
-MODEL_PATH = os.path.join(
-    BASE_DIR,
-    "../models/skin_lesion_cnn_augmented.keras"
+
+# Dataset Path
+DATASET_PATH = os.path.abspath(
+    os.path.join(BASE_DIR, "../../dataset")
 )
-RESULTS_PATH = os.path.join(BASE_DIR, "../results")
+
+# Trained CNN Model Path
+MODEL_PATH = os.path.abspath(
+    os.path.join(
+        BASE_DIR,
+        "../../models/CNN_MODEL/skin_lesion_cnn_augmented.keras"
+    )
+)
+
+# Results Path
+RESULTS_PATH = os.path.abspath(
+    os.path.join(BASE_DIR, "../../results")
+)
 
 os.makedirs(RESULTS_PATH, exist_ok=True)
 

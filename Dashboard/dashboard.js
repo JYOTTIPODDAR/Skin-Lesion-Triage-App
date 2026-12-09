@@ -247,6 +247,7 @@ removeImageBtn.addEventListener("click", () => {
     statusMessage.textContent = "Image removed.";
 });
 
+
 // =====================================
 // ANALYZE IMAGE
 // =====================================
@@ -265,31 +266,66 @@ analyzeBtn.addEventListener("click", async () => {
     uploadBtn.disabled = true;
 
     analyzeBtn.textContent = "Analyzing...";
-    statusMessage.textContent = "Please wait. AI model is analyzing your image...";
+    statusMessage.textContent =
+        "Please wait. AI model is analyzing your image...";
 
     resultContainer.hidden = true;
 
     try {
 
-        const response = await fetch(`${API_URL}/prediction/predict`, {
-            method: "POST",
-            body: formData
-        });
+        const response = await fetch(
+            `${API_URL}/prediction/predict`,
+            {
+                method: "POST",
+                body: formData
+            }
+        );
 
         const data = await response.json();
 
         if (!response.ok) {
-            throw new Error(data.detail || "Prediction failed.");
+            throw new Error(
+                data.detail || "Prediction failed."
+            );
         }
 
+        // ==================================
+        // VALIDATOR: NON-SKIN RESPONSE
+        // ==================================
+
+        if (data.validator_result === "Non-Skin") {
+
+            latestReport = null;
+
+            statusMessage.textContent =
+                "Invalid image. Please upload a suitable skin image.";
+
+            alert(
+                "This image is not recognized as a skin image.\n\n" +
+                "Please upload a suitable skin lesion image."
+            );
+
+            return;
+        }
+
+        // ==================================
+        // VALIDATOR: SKIN RESPONSE
+        // ==================================
+
         if (
-            !data.success ||
+            data.validator_result !== "Skin" ||
             !data.predicted_class ||
             typeof data.model_score !== "number" ||
             !data.class_scores
         ) {
-            throw new Error("Invalid prediction response received from backend.");
+            throw new Error(
+                data.message || "Invalid prediction response received from backend."
+            );
         }
+
+        // ==================================
+        // MAIN CNN RESULT
+        // ==================================
 
         latestReport = {
             predicted_class: data.predicted_class,
@@ -301,7 +337,8 @@ analyzeBtn.addEventListener("click", async () => {
 
         displayResult(latestReport, selectedFile);
 
-        statusMessage.textContent = "Analysis completed successfully.";
+        statusMessage.textContent =
+            "Image validated successfully. Analysis completed.";
 
         resultContainer.hidden = false;
 
@@ -321,6 +358,7 @@ analyzeBtn.addEventListener("click", async () => {
 
         analyzeBtn.disabled = false;
         uploadBtn.disabled = false;
+
         analyzeBtn.textContent = "Analyze Image";
     }
 });

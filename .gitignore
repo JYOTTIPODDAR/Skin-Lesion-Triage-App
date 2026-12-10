@@ -1,10 +1,6 @@
 # Python environment
 venv/
 
-# Trained ML models
-*.keras
-*.h5
-*.pkl
 
 # Dataset folders
 model_training/dataset/

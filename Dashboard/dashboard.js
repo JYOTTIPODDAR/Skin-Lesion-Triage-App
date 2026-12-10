@@ -1,8 +1,8 @@
+
 const API_URL = "http://127.0.0.1:8000";
 
-// =====================================
-// AUTHENTICATION
-// =====================================
+const ANALYSIS_KEY = "skinTriageAnalysisCount";
+const HISTORY_KEY = "skinTriageHistory";
 
 const token = localStorage.getItem("token");
 
@@ -149,11 +149,85 @@ const classInformation = {
 };
 
 // =====================================
+// STORAGE FUNCTIONS
+// =====================================
+
+function getHistory() {
+    try {
+        const history = JSON.parse(
+            localStorage.getItem(HISTORY_KEY) || "[]"
+        );
+
+        return Array.isArray(history) ? history : [];
+
+    } catch (error) {
+        console.error("History read error:", error);
+        return [];
+    }
+}
+
+function getAnalysisCount() {
+    const savedCount = localStorage.getItem(ANALYSIS_KEY);
+
+    if (savedCount === null) {
+        // Existing saved reports are a minimum baseline.
+        const oldHistoryCount = getHistory().length;
+
+        localStorage.setItem(
+            ANALYSIS_KEY,
+            String(oldHistoryCount)
+        );
+
+        return oldHistoryCount;
+    }
+
+    const count = Number(savedCount);
+
+    return Number.isFinite(count) && count >= 0
+        ? count
+        : 0;
+}
+
+function incrementAnalysisCount() {
+    const count = getAnalysisCount() + 1;
+
+    localStorage.setItem(
+        ANALYSIS_KEY,
+        String(count)
+    );
+
+    updateDashboardStats();
+}
+
+// =====================================
+// UPDATE DASHBOARD COUNTERS
+// =====================================
+
+function updateDashboardStats() {
+
+    const analysisCountElement =
+        document.getElementById("analysisCount");
+
+    const reportCountElement =
+        document.getElementById("reportCount");
+
+    const history = getHistory();
+
+    analysisCountElement.textContent =
+        getAnalysisCount();
+
+    reportCountElement.textContent =
+        history.length;
+}
+
+// =====================================
 // CURRENT USER
 // =====================================
 
 async function getCurrentUser() {
+
     try {
+
         const response = await fetch(`${API_URL}/auth/me`, {
             method: "GET",
             headers: {
@@ -165,8 +239,12 @@ async function getCurrentUser() {
 
         if (!response.ok) {
             localStorage.removeItem("token");
+
             alert("Session expired. Please login again!");
-            window.location.href = "../Authentication/auth.html";
+
+            window.location.href =
+                "../Authentication/auth.html";
+
             return;
         }
 
@@ -175,14 +253,18 @@ async function getCurrentUser() {
         document.getElementById("welcomeUser").textContent =
             `Hello, ${username}`;
 
-        document.getElementById("userName").textContent = username;
+        document.getElementById("userName").textContent =
+            username;
 
         document.querySelector(".profile-circle").textContent =
             username.charAt(0).toUpperCase();
 
     } catch (error) {
+
         console.error("User error:", error);
-        statusMessage.textContent = "Unable to load user information.";
+
+        statusMessage.textContent =
+            "Unable to load user information.";
     }
 }
 
@@ -191,8 +273,11 @@ async function getCurrentUser() {
 // =====================================
 
 document.getElementById("logoutBtn").addEventListener("click", () => {
+
     localStorage.removeItem("token");
-    window.location.href = "../Authentication/auth.html";
+
+    window.location.href =
+        "../Authentication/auth.html";
 });
 
 // =====================================
@@ -204,33 +289,41 @@ uploadBtn.addEventListener("click", () => {
 });
 
 imageInput.addEventListener("change", () => {
+
     const file = imageInput.files[0];
 
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
+
         alert("Please select a valid image.");
+
         imageInput.value = "";
+
         return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
+
         alert("Image size must be less than 5MB.");
+
         imageInput.value = "";
+
         return;
     }
 
     selectedFile = file;
 
-    const imageURL = URL.createObjectURL(file);
+    previewImage.src = URL.createObjectURL(file);
 
-    previewImage.src = imageURL;
     fileName.textContent = file.name;
 
     previewContainer.hidden = false;
+
     resultContainer.hidden = true;
 
-    statusMessage.textContent = "Image selected successfully. Click Analyze Image.";
+    statusMessage.textContent =
+        "Image selected successfully. Click Analyze Image.";
 });
 
 // =====================================
@@ -238,15 +331,21 @@ imageInput.addEventListener("change", () => {
 // =====================================
 
 removeImageBtn.addEventListener("click", () => {
+
     selectedFile = null;
+
     imageInput.value = "";
 
     previewImage.removeAttribute("src");
+
     previewContainer.hidden = true;
+
+    resultContainer.hidden = true;
+
+    latestReport = null;
 
     statusMessage.textContent = "Image removed.";
 });
-
 
 // =====================================
 // ANALYZE IMAGE
@@ -255,17 +354,22 @@ removeImageBtn.addEventListener("click", () => {
 analyzeBtn.addEventListener("click", async () => {
 
     if (!selectedFile) {
+
         alert("Please upload an image first.");
+
         return;
     }
 
     const formData = new FormData();
+
     formData.append("file", selectedFile);
 
     analyzeBtn.disabled = true;
+
     uploadBtn.disabled = true;
 
     analyzeBtn.textContent = "Analyzing...";
+
     statusMessage.textContent =
         "Please wait. AI model is analyzing your image...";
 
@@ -289,9 +393,7 @@ analyzeBtn.addEventListener("click", async () => {
             );
         }
 
-        // ==================================
-        // VALIDATOR: NON-SKIN RESPONSE
-        // ==================================
+        // Reject non-skin image
 
         if (data.validator_result === "Non-Skin") {
 
@@ -308,9 +410,7 @@ analyzeBtn.addEventListener("click", async () => {
             return;
         }
 
-        // ==================================
-        // VALIDATOR: SKIN RESPONSE
-        // ==================================
+        // Validate successful response
 
         if (
             data.validator_result !== "Skin" ||
@@ -319,13 +419,12 @@ analyzeBtn.addEventListener("click", async () => {
             !data.class_scores
         ) {
             throw new Error(
-                data.message || "Invalid prediction response received from backend."
+                data.message ||
+                "Invalid prediction response received from backend."
             );
         }
 
-        // ==================================
-        // MAIN CNN RESULT
-        // ==================================
+        // Create report
 
         latestReport = {
             predicted_class: data.predicted_class,
@@ -335,7 +434,13 @@ analyzeBtn.addEventListener("click", async () => {
             date: new Date().toLocaleString()
         };
 
+        // Display prediction
+
         displayResult(latestReport, selectedFile);
+
+        // IMPORTANT: Increment after successful prediction only
+
+        incrementAnalysisCount();
 
         statusMessage.textContent =
             "Image validated successfully. Analysis completed.";
@@ -352,11 +457,13 @@ analyzeBtn.addEventListener("click", async () => {
         console.error("Prediction error:", error);
 
         statusMessage.textContent = error.message;
+
         alert(error.message);
 
     } finally {
 
         analyzeBtn.disabled = false;
+
         uploadBtn.disabled = false;
 
         analyzeBtn.textContent = "Analyze Image";
@@ -369,11 +476,15 @@ analyzeBtn.addEventListener("click", async () => {
 
 function displayResult(report, imageFile = null) {
 
-    const classCode = report.predicted_class.toUpperCase();
+    const classCode =
+        report.predicted_class.toUpperCase();
+
     const condition = classInformation[classCode];
 
     if (!condition) {
-        throw new Error("Unknown class returned by the model: " + classCode);
+        throw new Error(
+            "Unknown class returned by the model: " + classCode
+        );
     }
 
     document.getElementById("predictionName").textContent =
@@ -397,7 +508,8 @@ function displayResult(report, imageFile = null) {
     document.getElementById("attentionText").textContent =
         condition.attentionText;
 
-    const attentionCard = document.getElementById("attentionCard");
+    const attentionCard =
+        document.getElementById("attentionCard");
 
     attentionCard.classList.remove(
         "attention-low",
@@ -418,17 +530,23 @@ function displayResult(report, imageFile = null) {
     recommendationList.innerHTML = "";
 
     condition.actions.forEach(action => {
+
         const li = document.createElement("li");
+
         li.textContent = action;
+
         recommendationList.appendChild(li);
     });
 
     // Uploaded image
 
     if (imageFile) {
-        const resultImage = document.getElementById("resultImage");
 
-        resultImage.src = URL.createObjectURL(imageFile);
+        const resultImage =
+            document.getElementById("resultImage");
+
+        resultImage.src =
+            URL.createObjectURL(imageFile);
 
         document.getElementById("resultFileName").textContent =
             imageFile.name;
@@ -436,7 +554,9 @@ function displayResult(report, imageFile = null) {
 
     // Class probabilities
 
-    const scoresContainer = document.getElementById("classScores");
+    const scoresContainer =
+        document.getElementById("classScores");
+
     scoresContainer.innerHTML = "";
 
     const sortedScores = Object.entries(report.class_scores)
@@ -449,29 +569,38 @@ function displayResult(report, imageFile = null) {
         if (!Number.isFinite(numericScore)) return;
 
         const row = document.createElement("div");
+
         row.className = "score-row";
 
         const label = document.createElement("div");
+
         label.className = "score-label";
 
         const name = document.createElement("span");
+
         name.textContent =
             `${className} (${classInformation[className]?.name || className})`;
 
         const value = document.createElement("strong");
-        value.textContent = `${numericScore.toFixed(2)}%`;
+
+        value.textContent =
+            `${numericScore.toFixed(2)}%`;
 
         label.append(name, value);
 
         const track = document.createElement("div");
+
         track.className = "score-track";
 
         const fill = document.createElement("div");
+
         fill.className = "score-fill";
+
         fill.style.width =
             `${Math.min(100, Math.max(0, numericScore))}%`;
 
         track.appendChild(fill);
+
         row.append(label, track);
 
         scoresContainer.appendChild(row);
@@ -479,127 +608,146 @@ function displayResult(report, imageFile = null) {
 }
 
 // =====================================
-// HISTORY STORAGE
+// RECENT ANALYSES
 // =====================================
-
-function getHistory() {
-    try {
-        return JSON.parse(localStorage.getItem("skinTriageHistory") || "[]");
-    } catch {
-        return [];
-    }
-}
 
 function updateHistoryUI() {
 
     const history = getHistory();
 
-    const recentContainer = document.getElementById("recentAnalyses");
+    const recentContainer =
+        document.getElementById("recentAnalyses");
 
-    document.getElementById("analysisCount").textContent =
-        history.length;
-
-    document.getElementById("reportCount").textContent =
-        history.length;
+    recentContainer.innerHTML = "";
 
     if (history.length === 0) {
+
         recentContainer.innerHTML = `
             <div class="empty-state">
                 <div>▤</div>
-                <h3>No analyses yet</h3>
+                <h3>No saved reports yet</h3>
                 <p>Your saved analysis reports will appear here.</p>
             </div>
         `;
+
+        updateDashboardStats();
+
         return;
     }
-
-    recentContainer.innerHTML = "";
 
     history.slice(0, 5).forEach(item => {
 
         const entry = document.createElement("div");
+
         entry.className = "recent-entry";
 
         const left = document.createElement("div");
 
         const heading = document.createElement("h4");
+
         heading.textContent =
             `${item.condition} (${item.predicted_class})`;
 
         const date = document.createElement("p");
+
         date.textContent = item.date;
 
         left.append(heading, date);
 
         const confidence = document.createElement("strong");
+
         confidence.textContent =
             `${Number(item.model_score).toFixed(2)}%`;
 
         entry.append(left, confidence);
+
         recentContainer.appendChild(entry);
     });
+
+    updateDashboardStats();
 }
 
 // =====================================
 // SAVE TO HISTORY
 // =====================================
 
-document.getElementById("saveHistoryBtn").addEventListener("click", () => {
+document.getElementById("saveHistoryBtn")
+    .addEventListener("click", () => {
 
-    if (!latestReport) {
-        alert("Please analyze an image first.");
-        return;
-    }
+        if (!latestReport) {
 
-    const history = getHistory();
+            alert("Please analyze an image first.");
 
-    const alreadySaved = history.some(item =>
-        item.file_name === latestReport.file_name &&
-        item.date === latestReport.date
-    );
+            return;
+        }
 
-    if (alreadySaved) {
-        alert("This report is already saved.");
-        return;
-    }
+        const history = getHistory();
 
-    const condition =
-        classInformation[latestReport.predicted_class.toUpperCase()];
+        const alreadySaved = history.some(item =>
+            item.report_id === latestReport.report_id
+        );
 
-    history.unshift({
-        ...latestReport,
-        condition: condition.name
+        if (alreadySaved) {
+
+            alert("This report is already saved.");
+
+            return;
+        }
+
+        const condition =
+            classInformation[
+                latestReport.predicted_class.toUpperCase()
+            ];
+
+        const reportToSave = {
+            ...latestReport,
+
+            report_id:
+                latestReport.report_id || crypto.randomUUID(),
+
+            condition: condition.name
+        };
+
+        history.unshift(reportToSave);
+
+        localStorage.setItem(
+            HISTORY_KEY,
+            JSON.stringify(history)
+        );
+
+        updateHistoryUI();
+
+        alert("Analysis report saved successfully!");
     });
-
-    localStorage.setItem(
-        "skinTriageHistory",
-        JSON.stringify(history.slice(0, 20))
-    );
-
-    updateHistoryUI();
-
-    alert("Analysis report saved successfully!");
-});
 
 // =====================================
 // DOWNLOAD REPORT
 // =====================================
 
-document.getElementById("downloadBtn").addEventListener("click", () => {
+document.getElementById("downloadBtn")
+    .addEventListener("click", () => {
 
-    if (!latestReport) {
-        alert("Please analyze an image first.");
-        return;
-    }
+        if (!latestReport) {
 
-    const condition =
-        classInformation[latestReport.predicted_class.toUpperCase()];
+            alert("Please analyze an image first.");
 
-    const scoreText = Object.entries(latestReport.class_scores)
-        .map(([name, score]) => `${name}: ${Number(score).toFixed(2)}%`)
-        .join("\n");
+            return;
+        }
 
-    const reportText = `
+        const condition =
+            classInformation[
+                latestReport.predicted_class.toUpperCase()
+            ];
+
+        const scoreText = Object.entries(
+            latestReport.class_scores
+        )
+            .map(([name, score]) =>
+                `${name}: ${Number(score).toFixed(2)}%`
+            )
+            .join("\n");
+
+        const reportText = `
 SKINTRIAGE - SKIN ANALYSIS REPORT
 
 Date: ${latestReport.date}
@@ -632,26 +780,38 @@ The model may make incorrect predictions. Consult a qualified dermatologist
 for clinical evaluation and treatment.
 `;
 
-    const blob = new Blob([reportText], {
-        type: "text/plain"
+        const blob = new Blob([reportText], {
+            type: "text/plain"
+        });
+
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+
+        link.href = url;
+
+        link.download = "SkinTriage_Report.txt";
+
+        document.body.appendChild(link);
+
+        link.click();
+
+        link.remove();
+
+        URL.revokeObjectURL(url);
     });
 
-    const url = URL.createObjectURL(blob);
-
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "SkinTriage_Report.txt";
-
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-
-    URL.revokeObjectURL(url);
-});
-
 // =====================================
-// INITIALIZE
+// INITIALIZE DASHBOARD
 // =====================================
 
-getCurrentUser();
-updateHistoryUI();
+async function initializeDashboard() {
+
+    updateDashboardStats();
+
+    updateHistoryUI();
+
+    await getCurrentUser();
+}
+
+initializeDashboard();
